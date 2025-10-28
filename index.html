@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Informe de Avalúo Inmobiliario</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+    }
+  </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-slate-100">
+  <div id="app-container"></div>
+
+  <script>
+    // --- DATA (from constants.ts & types.ts) ---
+    const EXCHANGE_RATE_INFO = {
+      rate: 201.46,
+      source: "Página del Banco Central de Venezuela",
+      date: "Jueves 16 de Octubre del año 2025"
+    };
+
+    const DEPRECIATION_METHOD_NOTE = "Este método es exclusivo para calcular la depreciación en la valoración de construcción, considera el estado de conservación calculando la depreciación mas acorde a la realidad.";
+
+    const DEPRECIATION_TABLE_ENTRIES = [
+      { id: 1, estado: "1", condicion: "NUEVO. No a sufrido ni necesita reparaciones.", clasificacion: "Optimo- 0", coeficiente: "0" },
+      { id: 2, estado: "", condicion: "Excelente mantenimiento, casa recien construida.", clasificacion: "Muy bueno - MB", coeficiente: "0.032" },
+      { id: 3, estado: "2", condicion: "REGULAR. Requiere o ha recibido reparaciones sin importancia", clasificacion: "Bueno B", coeficiente: "2.52" },
+      { id: 4, estado: "", condicion: "Mantenimiento no muy bueno", clasificacion: "Intermedio I", coeficiente: "8.09" },
+      { id: 5, estado: "3", condicion: "Requiere reparaciones simples", clasificacion: "Regular R", coeficiente: "18.10" },
+      { id: 6, estado: "", condicion: "Mantenimiento deficiente.", clasificacion: "Deficiente -D", coeficiente: "32.20" },
+      { id: 7, estado: "4", condicion: "Requiere reparaciones importantes", clasificacion: "Malo M", coeficiente: "52.60" },
+      { id: 8, estado: "5", condicion: "Requiere muchas reparaciones importantes", clasificacion: "Muy Malo -MM", coeficiente: "72.20" },
+      { id: 9, estado: "", condicion: "Sin valor= Valor de Demolición", clasificacion: "Demolición -DM", coeficiente: "100" },
+    ];
+
+    const PROPERTY_1_DATA = {
+      id: "galpon1",
+      location: {
+        title: "Inmueble 1: Galpón Industrial",
+        address: "Calle Las Flores, Sector La Sabanita, Ciudad Bolívar"
+      },
+      land: {
+        valueUsd: 10099.27,
+        sourceDescription: "Valor obtenido por el Método Comparativo de Mercado, tomando como referencia una oferta de venta concretada de un inmueble con características similares.",
+        sourceDetails: "Terreno en Calle Venezuela, con 440 m², cercado y con portón. Vendido por 6,000 USD en Agosto 2.022.",
+        areaM2: 1656.23,
+        areaM2_verificationUrl: 'https://drive.google.com/file/d/16OHUUs_3VEO1nXk2i_Cg6C81Xp4LwdiK/view?usp=drive_link',
+      },
+      construction: [
+        {
+          constructionType: "GALPÓN - ESTRUCTURA METÁLICA",
+          areaConstruccion: 1341.00,
+          areaConstruccion_verificationUrl: 'https://drive.google.com/file/d/1gjsqMRYgvwhjOfUinxdy0tECqb80935h/view?usp=drive_link',
+          estado: 4.50,
+          coef_c: 0.7220,
+          edadEfectiva: 45,
+          vidaUtil: 60,
+          valorReposicion: 14231.34,
+          valorActualRedondeadoBs: 35497340.00,
+          valorActualUSD: 176200.44,
+          depreciationMethod: "Método de Ross-Heidecke",
+          vrNote: "VR: Guías de PROMERCA (antes CINPRONET), acorde a la tipología del Inmueble en Estudio. 90.- GALPON O DEPOSITO MENOR - ESTRUCTURA METALICA, REPORTE Mayo 2019. Adaptada y Actualizada al 16/10/2025"
+        }
+      ],
+      totalValueUsd: 186300.71,
+    };
+
+    const PROPERTY_2_DATA = {
+      id: "galpon2",
+      location: {
+        title: "Inmueble 2: Complejo Industrial",
+        address: "Avenida Perimetral (Antigua sede de \"CONSTRUHIERRROS BOLÍVAR C.A.\"), Ciudad Bolívar"
+      },
+      land: {
+        valueUsd: 158276.42,
+        sourceDescription: "Valor obtenido por el Método Comparativo de Mercado, basado en un informe de valoración de un inmueble de referencia.",
+        sourceDetails: "Terreno en Av. 19 de Abril, con 2,064 m². Valorado en 40,123.31 USD en Abril 2.025.",
+        areaM2: 10308.01,
+        areaM2_verificationUrl: 'https://drive.google.com/file/d/1zvV27RoKKmDRP0om6Bd02UhnU9OwbUtB/view?usp=drive_link',
+      },
+      construction: [
+        {
+          constructionType: "2 GALPONES - ESTRUCTURA METÁLICA",
+          areaConstruccion: 3790.51,
+          areaConstruccion_verificationUrl: 'https://drive.google.com/file/d/1JPWZ_71wwOUPmHYWS_cxjtiQLwGSNXGI/view?usp=drive_link',
+          estado: 3.50,
+          coef_c: 0.3220,
+          edadEfectiva: 22,
+          vidaUtil: 80,
+          valorReposicion: 251826.00,
+          valorActualRedondeadoBs: 575804860.00,
+          valorActualUSD: 2858159.73,
+          depreciationMethod: "Método de Ross-Heidecke",
+          vrNote: "VR: Guías de PROMERCA (antes CINPRONET), acorde a la tipología del Inmueble en Estudio. 86.- GALPON CONSTRUCCION ESTRUCTURA METALICA SIN SOTANO, REPORTE Mayo 2019. Adaptada y Actualizada al 16/10/2025"
+        },
+        {
+          constructionType: "LOCAL - CONCRETO ARMADO",
+          areaConstruccion: 1144.01,
+          areaConstruccion_verificationUrl: 'https://drive.google.com/file/d/1_fNWI-t_V-2qCdSQOW5wiTln49fHC0jW/view?usp=drive_link',
+          estado: 3.50,
+          coef_c: 0.3220,
+          edadEfectiva: 35,
+          vidaUtil: 60,
+          valorReposicion: 181314.00,
+          valorActualRedondeadoBs: 88862180.00,
+          valorActualUSD: 441090.94,
+          depreciationMethod: "Método de Ross-Heidecke",
+          vrNote: "VR: Guías de PROMERCA (antes CINPRONET), acorde a la tipología del Inmueble en Estudio. 10.- UNIFAMILIAR CONSTRUCCION TRADICIONAL, REPORTE Julio 2019. Adaptada y Actualizada al 16/10/2025"
+        },
+        {
+          constructionType: "MURO PERIMETRAL - BLOQUES DE CEMENTO",
+          areaConstruccion: 1182.93,
+          areaConstruccion_verificationUrl: 'https://drive.google.com/file/d/1K1cwv9oISe2-isS0O74gPFtsOQy4ANpA/view?usp=drive_link',
+          estado: 3.00,
+          coef_c: 0.1810,
+          edadEfectiva: 35,
+          vidaUtil: 60,
+          valorReposicion: 15109.50,
+          valorActualRedondeadoBs: 8877810.00,
+          valorActualUSD: 44067.36,
+          depreciationMethod: "Método de Ross-Heidecke",
+          vrNote: "VR: Se consultó al ciudadano José David Henríquez Bernal, titular de la cédula de identidad N° V-21.577.565, número celular: 0424-9168709, cuya profesión es Plomero y Electricista, y posee 40 años de experiencia en el ramo de la construcción"
+        }
+      ],
+      totalValueUsd: 3501594.45,
+      rental: {
+        valorInmuebleBs: 673544850.00,
+        m2Arrendables: 6117.45,
+        m2aArrendar: 6117.45,
+        scenarios: [
+          { profitability: 0.03, canonBs: 1683862.13, canonUsd: 8358.30, usdPerM2: 1.37, title: "Escenario al 3% de Rentabilidad" },
+          { profitability: 0.06, canonBs: 3367724.25, canonUsd: 16716.59, usdPerM2: 2.73, title: "Escenario al 6% de Rentabilidad" },
+          { profitability: 0.12, canonBs: 6735448.50, canonUsd: 33433.18, usdPerM2: 5.47, title: "Escenario al 12% de Rentabilidad" },
+        ]
+      }
+    };
+
+    const LEGEND_DATA = {
+      CAF: { term: "CAF", definition: "VALOR DEL CANON DE ARRENDAMIENTO FIJO MENSUAL" },
+      VI: { term: "VI", definition: "VALOR DEL INMUEBLE", source: "DE ACUERDO A LO ESTABLECIDO EN EL ARTICULO 31 DE LA GACETA Nº 40.418 DEL 23/05/2014" },
+      M2A: { term: "M2A", definition: "METROS CUADRADOS ARRENDABLES" },
+      M2a: { term: "M2a", definition: "METROS CUADRADOS A ARRENDAR" },
+      RA: { term: "%RA", definition: "PORCENTAJE DE RENTABILIDAD ANUAL", source: "DE ACUERDO A LO ESTABLECIDO EN EL ARTICULO 32 DE LA GACETA Nº 40.418 DEL 23/05/2014" },
+    };
+
+    const GACETA_REFERENCE = "LEY DE REGULACIÓN DE ARRENDAMIENTO INMOBILIARIO PARA USO COMERCIAL (GACETA Nº 40.418 DEL 23/05/2014)";
+    const ADDITIONAL_NOTES = [
+      "El porcentaje de rentabilidad máximo que estipula la ley para este tipo de inmuebles es del 12% anual.",
+      "Los escenarios de rentabilidad se presentan para evaluar las opciones más probables dentro del promedio del mercado inmobiliario para propiedades similares."
+    ];
+
+    // --- HELPERS ---
+    const formatCurrency = (value, symbol) => {
+      if (isNaN(value)) return `${symbol} --,--`;
+      const options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+      return `${symbol} ${value.toLocaleString('de-DE', options)}`;
+    };
+
+    // --- RENDER FUNCTIONS (Replicating Components) ---
+
+    function renderHeader({ logoUrl, reportTitle, reportContextSubtitle, reportSubtitle, introductoryText }) {
+      return `
+        <header class="py-8 text-center mb-6">
+          <img 
+            src="${logoUrl}" 
+            alt="Logo Empresa LEDEZMA ASESORES" 
+            class="mx-auto mb-6"
+            style="width: 183px; height: auto;" 
+          />
+          <h1 class="text-3xl sm:text-4xl font-bold text-sky-700 mb-2">${reportTitle}</h1>
+          <p class="text-xl font-bold text-sky-600 mb-2">${reportContextSubtitle}</p>
+          <p class="text-md text-slate-600 mb-4">${reportSubtitle}</p>
+          <div class="max-w-3xl mx-auto text-slate-700 text-sm sm:text-base text-center space-y-2">
+            <p class="italic">${introductoryText.salutation}</p>
+            <p class="leading-relaxed">${introductoryText.mainParagraph}</p>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderSection({ title, subtitle, children, titleClassName = '' }) {
+        return `
+            <section class="bg-white p-6 shadow-xl rounded-xl">
+              <h2 class="text-2xl font-semibold mb-2 text-sky-700 ${titleClassName}">${title}</h2>
+              ${subtitle ? `<p class="text-sm text-slate-500 mb-6 italic">${subtitle}</p>` : ''}
+              <div class="space-y-4">
+                ${children}
+              </div>
+            </section>
+        `;
+    }
+    
+    function renderLabeledValue({ label, value, unit, valueClassName = 'text-slate-800', compact, noBorder }) {
+        let containerClass = "mb-3";
+        if (compact) {
+            containerClass = "flex justify-between items-center text-sm py-2";
+            if (!noBorder) {
+                containerClass += " border-b border-slate-200";
+            }
+        }
+        const labelClass = compact ? "text-slate-600" : "block text-sm font-medium text-slate-600 mb-1";
+        const valueCombinedClass = `font-semibold ${valueClassName}`;
+
+        return `
+            <div class="${containerClass}">
+              <span class="${labelClass}">${label}:</span>
+              <div class="flex items-baseline ${compact ? "text-right" : ""}">
+                <span class="${valueCombinedClass}">
+                  ${value}
+                </span>
+                ${unit ? `<span class="text-xs text-slate-500 ml-1">${unit}</span>` : ''}
+              </div>
+            </div>
+        `;
+    }
+
+    function renderSummaryValue({ landValueUsd, constructionValueUsd, totalValueUsd }) {
+      const renderSummaryItem = ({ label, value }) => `
+        <div class="text-center">
+          <span class="block text-sm text-slate-500">${label}</span>
+          <span class="block text-xl font-semibold text-slate-800">${formatCurrency(value, '$')}</span>
+        </div>
+      `;
+      const children = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          ${renderSummaryItem({ label: "(+) Valor del Terreno", value: landValueUsd })}
+          ${renderSummaryItem({ label: "(+) Valor de la Construcción", value: constructionValueUsd })}
+          <div class="bg-yellow-300 p-4 rounded-lg shadow text-center">
+            <span class="block text-sm font-bold text-slate-700">(=) VALOR TOTAL DEL INMUEBLE</span>
+            <span class="block text-2xl font-bold text-black mt-1">
+              ${formatCurrency(totalValueUsd, '$')}
+            </span>
+          </div>
+        </div>
+      `;
+      return renderSection({ title: "Resumen del Valor del Inmueble", children });
+    }
+
+    function renderLandValueDetails({ data }) {
+        const children = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div class="md:col-span-1 space-y-4">
+                <div class="bg-sky-600 text-white p-4 rounded-lg shadow-lg text-center">
+                  <span class="text-sm uppercase tracking-wider text-sky-200">Valor Estimado del Terreno</span>
+                  <p class="text-3xl font-bold mt-1">${formatCurrency(data.valueUsd, '$')}</p>
+                </div>
+                ${data.areaM2 ? `
+                   <div class="bg-slate-100 text-slate-800 p-4 rounded-lg shadow-inner text-center">
+                     <span class="text-sm uppercase tracking-wider text-slate-500">Superficie de Parcela</span>
+                     <p class="text-2xl font-bold mt-1">${data.areaM2.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m²</p>
+                      ${data.areaM2_verificationUrl ? `
+                        <a href="${data.areaM2_verificationUrl}" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-600 hover:text-sky-800 hover:underline italic mt-1">
+                          (Las medidas fueron verificadas en GOOGLE MAPS)
+                        </a>` : ''}
+                   </div>` : ''}
+              </div>
+              <div class="md:col-span-2 text-sm text-slate-700">
+                <p class="mb-2">${data.sourceDescription}</p>
+                <p class="text-xs text-slate-500 bg-slate-100 p-3 rounded-md border border-slate-200">
+                  <span class="font-semibold">Referencia:</span> ${data.sourceDetails}
+                </p>
+              </div>
+            </div>
+        `;
+        return renderSection({ title: "Valor del Terreno", children });
+    }
+
+    function renderDepreciationTableDisplay({ entries, highlightedRowId }) {
+        return `
+            <div>
+              <h3 class="text-lg font-semibold text-sky-600 mb-3">Tabla de Depreciación por Estado</h3>
+              <div class="overflow-x-auto bg-slate-50 p-1 rounded-lg shadow">
+                <table class="min-w-full divide-y divide-slate-200">
+                  <thead class="bg-slate-200">
+                    <tr>
+                      <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">ESTADO</th>
+                      <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">CONDICIÓN FÍSICA</th>
+                      <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">CLASIFICACIÓN NORMAL</th>
+                      <th class="px-4 py-2 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">COEFICIENTE (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-white divide-y divide-slate-100">
+                    ${entries.map(entry => `
+                      <tr class="hover:bg-slate-50 transition-colors duration-150 ${entry.id === highlightedRowId ? 'bg-sky-100' : ''}">
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-slate-700">${entry.estado}</td>
+                        <td class="px-4 py-2 text-sm text-slate-700">${entry.condicion}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-slate-700">${entry.clasificacion}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-slate-700 text-right">${entry.coeficiente}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+        `;
+    }
+
+    function renderConstructionValueDetails({ data, depreciationTableEntries, depreciationMethodNote }) {
+        let highlightedRowId = 8;
+        if (data.constructionType === "2 GALPONES - ESTRUCTURA METÁLICA") highlightedRowId = 6;
+        else if (data.constructionType === "LOCAL - CONCRETO ARMADO") highlightedRowId = 6;
+        else if (data.constructionType === "MURO PERIMETRAL - BLOQUES DE CEMENTO") highlightedRowId = 5;
+
+        const children = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+              <div>
+                <h3 class="text-lg font-semibold text-sky-600 mb-3">Parámetros de Depreciación</h3>
+                <div class="bg-slate-50 p-4 rounded-lg shadow-inner">
+                  <div class="border-b border-slate-200">
+                      ${renderLabeledValue({ label: "Área de Construcción", value: data.areaConstruccion.toLocaleString('de-DE'), unit: "m²", compact: true, noBorder: true })}
+                      ${data.areaConstruccion_verificationUrl ? `
+                        <a href="${data.areaConstruccion_verificationUrl}" target="_blank" rel="noopener noreferrer" class="block text-right text-xs text-sky-600 hover:text-sky-800 hover:underline italic pr-1 pb-2">
+                          (Las medidas fueron verificadas en GOOGLE MAPS)
+                        </a>` : ''}
+                  </div>
+                  ${renderLabeledValue({ label: "VR (Valor de Reposición)", value: formatCurrency(data.valorReposicion, 'Bs.'), compact: true })}
+                  ${renderLabeledValue({ label: "e (Estado)", value: data.estado.toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2}), compact: true })}
+                  ${renderLabeledValue({ label: "C (Coeficiente)", value: `${(data.coef_c * 100).toLocaleString('de-DE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}%`, compact: true })}
+                  ${renderLabeledValue({ label: "Ee (Edad Efectiva)", value: data.edadEfectiva.toLocaleString('de-DE'), unit: "años", compact: true })}
+                  ${renderLabeledValue({ label: "Vu (Vida Útil)", value: data.vidaUtil.toLocaleString('de-DE'), unit: "años", compact: true })}
+                </div>
+                ${data.vrNote ? `<p class="text-xs text-slate-500 mt-3 p-2 bg-slate-100 rounded-md">${data.vrNote}</p>` : ''}
+              </div>
+              <div class="flex flex-col">
+                 <div>
+                    <h3 class="text-lg font-semibold text-sky-600 mb-3">${data.depreciationMethod}</h3>
+                    <p class="text-xs text-slate-600 p-3 bg-sky-50 rounded-md border border-sky-200">${depreciationMethodNote}</p>
+                 </div>
+                <div class="space-y-3 mt-4">
+                  <div class="p-3 bg-yellow-300 rounded-md">
+                    <span class="text-sm font-bold underline text-slate-700 block">VALOR ACTUAL REDONDEADO=</span>
+                    <span class="text-xl font-bold text-black">${formatCurrency(data.valorActualRedondeadoBs, 'Bs.')}</span>
+                  </div>
+                  <div class="p-3 bg-yellow-300 rounded-md border-b-4 border-sky-600">
+                    <span class="text-sm font-bold underline text-slate-700 block">VALOR ACTUAL $=</span>
+                    <span class="text-xl font-bold text-black">${formatCurrency(data.valorActualUSD, '$')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${renderDepreciationTableDisplay({ entries: depreciationTableEntries, highlightedRowId })}
+        `;
+        return renderSection({ title: "Cálculo Valor de la Construcción", subtitle: data.constructionType, children });
+    }
+    
+    function renderSalesPromotionTips() {
+        const children = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+              <div class="md:col-span-1 text-center bg-sky-50 p-6 rounded-xl shadow-lg border border-sky-200">
+                <h3 class="text-md font-semibold text-sky-700 mb-2">Precio de Promoción Recomendado</h3>
+                <p class="text-5xl font-bold text-sky-800 my-3">$60.000</p>
+                <div class="space-y-2 text-sm">
+                  <p class="font-semibold text-green-700 bg-green-100 px-3 py-1 rounded-full">TOTALMENTE NEGOCIABLES</p>
+                  <p class="font-semibold text-green-700 bg-green-100 px-3 py-1 rounded-full">CON FACILIDADES DE PAGO</p>
+                </div>
+                <p class="text-xs text-slate-500 mt-4">
+                  Dado que los precios de las propiedades en Venezuela están en constante cambio, es importante considerar la posibilidad de ajustar este precio a medida que el mercado evoluciona.
+                </p>
+              </div>
+              <div class="md:col-span-2 text-sm text-slate-700 leading-relaxed">
+                <h3 class="text-md font-semibold text-sky-600 mb-3">Justificación del Ajuste de Precio:</h3>
+                <ul class="space-y-4">
+                  <li class="p-4 bg-slate-50 rounded-lg border-l-4 border-sky-500">
+                    <span class="font-bold block mb-1">Descuento Estratégico sobre Valor Técnico:</span>
+                    Se aplica un descuento significativo del <strong>67,79%</strong> respecto al valor técnico. Esta es una estrategia deliberada para compensar la considerable inversión que el futuro comprador deberá realizar en reparaciones y acondicionamiento, dado el actual estado de conservación del inmueble.
+                  </li>
+                  <li class="p-4 bg-slate-50 rounded-lg border-l-4 border-sky-500">
+                    <span class="font-bold block mb-1">Impacto de la Ubicación en la Valoración Comercial:</span>
+                    La ubicación del inmueble presenta desafíos clave que afectan su deseabilidad y valor de mercado:
+                    <ul class="list-disc list-inside mt-2 space-y-1 text-xs">
+                      <li><strong>Baja Exposición y Tráfico:</strong> La zona de bajo tránsito vehicular limita la visibilidad comercial y el acceso de clientes o proveedores, un factor crítico para muchas operaciones.</li>
+                      <li><strong>Desafíos Logísticos:</strong> Una ubicación no céntrica puede implicar mayores costos y tiempos de transporte, afectando la eficiencia operativa y la rentabilidad del negocio que allí se instale.</li>
+                      <li><strong>Mercado de Compradores Reducido:</strong> Los compradores de inmuebles industriales suelen priorizar la proximidad a corredores comerciales y vías principales. Al estar en una zona de baja demanda, el universo de potenciales interesados es menor, lo que justifica un precio más competitivo para generar atracción.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+        `;
+        return renderSection({ title: "Recomendaciones para una Promoción Exitosa de Venta", children });
+    }
+
+    function renderRentalCanonScenarios({ rentalData, exchangeRateInfo, legend }) {
+        const orderedLegendItems = [legend.CAF, legend.VI, legend.M2A, legend.M2a, legend.RA].filter(Boolean);
+        const formulaCAF = `CAF = (VI/12/M\u00B2A) x M\u00B2a x %RA.`;
+
+        const renderScenarioCard = (scenario) => `
+            <div class="bg-gradient-to-br from-sky-50 to-sky-100 p-5 rounded-xl shadow-lg border border-sky-200">
+              <h3 class="text-lg font-semibold text-sky-700 mb-1">${scenario.title}</h3>
+              <p class="text-sm text-sky-600 mb-4">Rentabilidad Anual: <span class="font-bold">${(scenario.profitability * 100).toFixed(0)}%</span></p>
+              <div class="mb-4 bg-sky-600 text-white p-3 rounded-md shadow">
+                <span class="block text-sm text-sky-100 mb-1">Fórmula Aplicada:</span>
+                <span class="font-semibold text-lg">${formulaCAF}</span>
+              </div>
+              <div class="space-y-3">
+                 <div class="mb-3">
+                     <span class="block text-sm font-medium text-slate-600 mb-1">Canon de Arrendamiento Mensual:</span>
+                     <div class="flex items-baseline ">
+                        <span class="font-semibold text-xl text-yellow-600 bg-yellow-100 p-2 rounded-md">${formatCurrency(scenario.canonBs, 'Bs.')}</span>
+                     </div>
+                 </div>
+                 <div class="mb-3">
+                     <span class="block text-sm font-medium text-slate-600 mb-1">Equivalente en Dólares:</span>
+                     <div class="flex items-baseline ">
+                        <span class="font-semibold text-xl text-yellow-600 bg-yellow-100 p-2 rounded-md">${formatCurrency(scenario.canonUsd, '$')}</span>
+                     </div>
+                 </div>
+                 ${renderLabeledValue({ label: "Valor Metro Cuadrado", value: `${formatCurrency(scenario.usdPerM2, '$')}/m²`, valueClassName: 'text-lg text-sky-700', compact: true })}
+              </div>
+            </div>
+        `;
+
+        const children = `
+            <div class="mb-6 bg-slate-50 p-4 rounded-lg shadow-inner">
+              <h3 class="text-md font-semibold text-sky-600 mb-2">Datos Base para Cálculo de Canon</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                  <div>
+                      ${renderLabeledValue({ label: "Valor Inmueble (VI)", value: formatCurrency(rentalData.valorInmuebleBs, 'Bs.'), compact: true })}
+                      ${renderLabeledValue({ label: "M2 Arrendables (M2A)", value: rentalData.m2Arrendables.toLocaleString('de-DE'), unit: "m²", compact: true })}
+                      ${renderLabeledValue({ label: "% Rentabilidad Anual (%RA)", value: `${rentalData.scenarios.map(s => s.profitability*100).join('%, ')}%`, compact: true })}
+                  </div>
+                  <div>
+                      ${renderLabeledValue({ label: "Meses", value: 12, compact: true })}
+                      ${renderLabeledValue({ label: "M2 a Arrendar (M2a)", value: rentalData.m2aArrendar.toLocaleString('de-DE'), unit: "m²", compact: true })}
+                  </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                ${rentalData.scenarios.map(renderScenarioCard).join('')}
+            </div>
+            <div>
+              <h3 class="text-md font-semibold text-sky-600 mb-2">Leyenda y Referencias</h3>
+              <div class="space-y-1 text-xs text-slate-600 bg-slate-50 p-4 rounded-lg shadow-inner">
+                ${orderedLegendItems.map(item => `<p><span class="font-semibold">${item.term}</span> = ${item.definition}${item.source ? ` <span class="italic">(${item.source})</span>` : ''}</p>`).join('')}
+              </div>
+               <p class="text-xs text-slate-500 mt-2">
+                  Nota sobre tipo de cambio: ${exchangeRateInfo.source} (Bs./$ ${exchangeRateInfo.rate.toLocaleString('de-DE')}) con fecha valor ${exchangeRateInfo.date}.
+                </p>
+            </div>
+        `;
+        return renderSection({ title: "Cálculo Canon de Arrendamiento - Escenarios de Rentabilidad", children });
+    }
+
+    function renderPropertyReport({ propertyData, depreciationTableEntries, depreciationMethodNote, legendData, exchangeRateInfo }) {
+        const totalConstructionValueUsd = propertyData.construction.reduce((sum, item) => sum + item.valorActualUSD, 0);
+        return `
+            <article class="bg-white p-4 sm:p-6 shadow-xl rounded-xl border-t-4 border-sky-500">
+              <header class="mb-6">
+                <h2 class="text-2xl sm:text-3xl font-bold text-sky-800">${propertyData.location.title}</h2>
+                <p class="text-md text-slate-600">${propertyData.location.address}</p>
+              </header>
+              <div class="space-y-8">
+                ${renderSummaryValue({
+                  landValueUsd: propertyData.land.valueUsd,
+                  constructionValueUsd: totalConstructionValueUsd,
+                  totalValueUsd: propertyData.totalValueUsd
+                })}
+
+                ${propertyData.id === 'galpon2' ? `
+                  <div class="bg-sky-50 border-l-4 border-sky-400 text-sky-800 p-4 rounded-r-lg shadow">
+                    <h4 class="font-bold">Nota Aclaratoria sobre el Alcance del Avalúo</h4>
+                    <p class="text-sm mt-1">
+                      El alcance de la presente valoración se circunscribe exclusivamente al bien inmueble, el cual comprende el terreno y las bienhechurías (construcciones) existentes. Se deja constancia de que los activos mobiliarios, tales como equipos y maquinaria, han sido excluidos de este análisis de valor.
+                    </p>
+                  </div>` : ''}
+
+                ${renderLandValueDetails({ data: propertyData.land })}
+                ${propertyData.construction.map(item => renderConstructionValueDetails({ data: item, depreciationTableEntries, depreciationMethodNote })).join('')}
+                ${propertyData.id === 'galpon1' ? renderSalesPromotionTips() : ''}
+                ${propertyData.rental && legendData && exchangeRateInfo ? renderRentalCanonScenarios({ rentalData: propertyData.rental, legend: legendData, exchangeRateInfo }) : ''}
+              </div>
+            </article>
+        `;
+    }
+    
+    function renderRentalPromotionTips() {
+        const children = `
+            <div class="text-sm text-slate-700 leading-relaxed">
+              <p class="mb-6">
+                Para asegurar una promoción y colocación efectiva de su propiedad en alquiler en Ciudad Bolívar, le presentamos las siguientes recomendaciones estratégicas:
+              </p>
+              <div class="space-y-4">
+                <div>
+                  <h3 class="text-md font-semibold text-sky-600 mb-2">1. Establezca una Tasa de Rentabilidad Competitiva:</h3>
+                  <ul class="list-disc list-inside space-y-2 pl-4">
+                    <li>
+                      <span class="font-semibold">Punto de Partida Sugerido:</span> Inicialmente, se recomienda establecer una tasa de rentabilidad anual cercana al 3%. Como se detalla en los escenarios anteriores, esto se traduce en un canon de alquiler mensual aproximado de <span class="font-bold bg-green-200 text-green-800 px-2 py-1 rounded text-lg">8.000 USD</span>, cifra que puede ser negociable.
+                    </li>
+                    <li>
+                      <span class="font-semibold">Posicionamiento Estratégico para un Inmueble Atípico:</span> Dada la naturaleza única de este complejo industrial —que incluye dos galpones, un local comercial y una extensa parcela de terreno—, el inmueble se considera atípico y con pocos comparables directos en el mercado de Ciudad Bolívar. Por lo tanto, el valor de arrendamiento sugerido no busca alinearse con un promedio, sino establecer un punto de partida estratégico. Este precio está diseñado para atraer a arrendatarios de alto calibre que requieran una infraestructura de gran escala para operaciones logísticas, de manufactura o distribución, valorando la sinergia de tener múltiples estructuras y un amplio terreno en una sola ubicación.
+                    </li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 class="text-md font-semibold text-sky-600 mb-2">2. Monitoreo Continuo y Adaptación al Mercado:</h3>
+                  <ul class="list-disc list-inside space-y-2 pl-4">
+                    <li><span class="font-semibold">Vigilancia Activa:</span> Es crucial mantener un monitoreo constante de las dinámicas del mercado inmobiliario local. Esto incluye estar al tanto de los precios de alquiler de propiedades comparables, la tasa de vacancia en la zona y las tendencias económicas generales.</li>
+                    <li><span class="font-semibold">Ajustes Oportunos:</span> La información recopilada permitirá identificar tendencias, evaluar la oferta y la demanda, y realizar ajustes oportunos y justificados en el canon de alquiler si fuese necesario.</li>
+                    <li><span class="font-semibold">Toma de Decisiones Informada:</span> La toma de decisiones fundamentadas en datos actualizados es clave para mantener la competitividad de su propiedad, minimizar los periodos de desocupación y asegurar su rápida colocación.</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="mt-6 pt-4 border-t border-slate-200">
+                Al implementar estas medidas, usted estará aplicando una estrategia de promoción y alquiler sólida y proactiva. Esto no solo beneficia la rentabilidad para el propietario, sino que también fomenta una relación transparente y justa con el futuro arrendatario, contribuyendo a lograr resultados satisfactorios para ambas partes.
+              </p>
+            </div>
+        `;
+        return renderSection({ title: "Recomendaciones para una Promoción Exitosa de Alquiler", children });
+    }
+
+    function renderAuthorInfo() {
+        const renderCertificationChip = (text) => `
+            <div class="inline-flex items-center bg-sky-100 text-sky-800 text-sm font-medium px-3 py-1 rounded-full shadow-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 text-sky-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zM10 15.5a5.5 5.5 0 100-11 5.5 5.5 0 000 11zM10 6.5a1 1 0 00-1 1v3.5a1 1 0 102 0v-3.5a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+              ${text}
+            </div>
+        `;
+        return `
+            <div class="bg-slate-50 p-6 rounded-xl border-l-4 border-sky-500 shadow-lg">
+              <div class="mb-6">
+                <h3 class="text-lg font-semibold text-slate-800 mb-3">Elaborado por:</h3>
+                <div class="pl-2 space-y-1 text-slate-600">
+                  <p class="text-xl font-semibold text-sky-700">Steven Gómez</p>
+                  <p>V-18.666.207</p>
+                  <p>Gerente de Oficina</p>
+                  <p class="font-bold text-slate-700 tracking-wide pt-2">LEDEZMA ASESORES INMOBILIARIOS & FINANCIEROS C.A.</p>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-slate-800 mb-4">Certificaciones:</h3>
+                <div class="pl-2 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                  ${renderCertificationChip("Sociedad Venezolana de Economistas Tasadores N° 2404")}
+                  ${renderCertificationChip("SUDEBAN N° P-5.854")}
+                </div>
+              </div>
+            </div>
+        `;
+    }
+
+    function renderFooter() {
+        const currentYear = new Date().getFullYear();
+        return `
+            <footer class="max-w-6xl mx-auto mt-12 py-8 text-center border-t border-slate-300">
+              <div class="text-xs text-slate-500 space-y-2">
+                <p class="font-semibold">${GACETA_REFERENCE}</p>
+                ${ADDITIONAL_NOTES.map(note => `<p>${note}</p>`).join('')}
+                <p class="mt-4">
+                  &copy; ${currentYear} LEDEZMA ASESORES INMOBILIARIOS & FINANCIEROS. Todos los derechos reservados. 
+                  Este informe es para fines informativos y de consulta.
+                </p>
+              </div>
+            </footer>
+        `;
+    }
+
+    // --- MAIN APP RENDER ---
+    function renderApp() {
+      const reportIntro = {
+        salutation: "Estimados Clientes,",
+        mainParagraph: "A continuación, se presenta el informe de avalúo detallado para dos inmuebles de uso industrial. El análisis incluye la valoración del terreno, el cálculo del valor de las construcciones existentes mediante el método de Ross-Heidecke, y para el segundo inmueble, se exploran diversos escenarios para el canon de arrendamiento. El objetivo es proporcionar una base sólida para la toma de decisiones estratégicas."
+      };
+      
+      const appHTML = `
+        <div class="min-h-screen bg-slate-50 text-slate-800 p-2 sm:p-6">
+          ${renderHeader({
+            logoUrl: "https://ledezmaasesores.com/plantilla/img/logo.webp",
+            reportTitle: "Informe de Avalúo Inmobiliario",
+            reportContextSubtitle: "Inmuebles de Uso Industrial en Ciudad Bolívar",
+            reportSubtitle: "(16 de Octubre 2.025)",
+            introductoryText: reportIntro
+          })}
+          <main class="max-w-6xl mx-auto space-y-12 mt-6">
+            ${renderPropertyReport({
+              propertyData: PROPERTY_1_DATA,
+              depreciationTableEntries: DEPRECIATION_TABLE_ENTRIES,
+              depreciationMethodNote: DEPRECIATION_METHOD_NOTE
+            })}
+            ${renderPropertyReport({
+              propertyData: PROPERTY_2_DATA,
+              depreciationTableEntries: DEPRECIATION_TABLE_ENTRIES,
+              depreciationMethodNote: DEPRECIATION_METHOD_NOTE,
+              legendData: LEGEND_DATA,
+              exchangeRateInfo: EXCHANGE_RATE_INFO
+            })}
+            ${renderRentalPromotionTips()}
+            ${renderAuthorInfo()}
+          </main>
+          ${renderFooter()}
+        </div>
+      `;
+      
+      document.getElementById('app-container').innerHTML = appHTML;
+    }
+
+    // --- INITIALIZE ---
+    document.addEventListener('DOMContentLoaded', renderApp);
+
+  </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
